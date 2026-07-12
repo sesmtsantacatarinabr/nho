@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relatório de Resultados de Avaliação Quantitativa</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #0284c7;
+            --success-color: #16a34a;
+            --danger-color: #dc2626;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 20px;
+            line-height: 1.4;
+        }
+
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 28px 32px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .header {
+            text-align: center;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+            margin-bottom: 16px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            font-size: 19px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: #64748b;
+            font-size: 11.5px;
+            margin-top: 3px;
+            font-weight: 600;
+        }
+
+        .section-title {
+            background-color: #f1f5f9;
+            color: var(--primary-color);
+            padding: 5px 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border-left: 4px solid var(--accent-color);
+            margin: 14px 0 8px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .form-group {
+            margin-bottom: 8px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            margin-bottom: 3px;
+            color: #334155;
+        }
+
+        input[type="text"],
+        input[type="date"],
+        input[type="time"],
+        textarea {
+            width: 100%;
+            padding: 7px 9px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 12px;
+            background-color: #fff;
+            transition: all 0.2s ease;
+            color: var(--text-color);
+        }
+
+        input[type="text"]:focus,
+        input[type="date"]:focus,
+        input[type="time"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 55px;
+        }
+
+        .signature-area {
+            margin-top: 6px;
+        }
+
+        #signature-pad {
+            border: 1px dashed var(--border-color);
+            border-radius: 4px;
+            background-color: #fafafa;
+            cursor: crosshair;
+            touch-action: none;
+            width: 100%;
+            height: 95px;
+        }
+
+        .sig-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 4px;
+        }
+
+        .btn-clear-sig {
+            background-color: #e2e8f0;
+            color: #475569;
+            border: none;
+            padding: 4px 10px;
+            font-size: 11px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.2s;
+        }
+
+        .btn-clear-sig:hover {
+            background-color: #cbd5e1;
+        }
+
+        .status-saved {
+            font-size: 10.5px;
+            color: #64748b;
+            font-style: italic;
+        }
+
+        .actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            padding-top: 15px;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        .btn {
+            padding: 10px 22px;
+            font-size: 13px;
+            font-weight: 700;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-pdf {
+            background-color: var(--success-color);
+            color: white;
+        }
+
+        .btn-pdf:hover {
+            background-color: #15803d;
+            transform: translateY(-1px);
+        }
+
+        .btn-clear-all {
+            background-color: var(--danger-color);
+            color: white;
+        }
+
+        .btn-clear-all:hover {
+            background-color: #b91c1c;
+            transform: translateY(-1px);
+        }
+
+        .hide-on-pdf {
+            display: flex;
+        }
+
+        .footer {
+            margin-top: 16px;
+            text-align: center;
+            font-size: 10px;
+            color: #94a3b8;
+            border-top: 1px solid #f1f5f9;
+            padding-top: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="pdf-content">
+        <div class="header">
+            <h1>Relatório de Resultados de Avaliação Quantitativa</h1>
+            <p>Higiene Ocupacional — Conformidade com Normas NHO 01, NHO 06 e NHO 11 (FUNDACENTRO)</p>
+        </div>
+
+        <form id="quantInspectionForm">
+            <div class="section-title">1. Informações Gerais e Localização</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="empresa">Empresa / Razão Social:</label>
+                    <input type="text" id="empresa" name="empresa" placeholder="Nome da empresa" required>
+                </div>
+                <div class="form-group">
+                    <label for="setor">Setor / Local Avaliado:</label>
+                    <input type="text" id="setor" name="setor" placeholder="Ex: Produção / Galpão B" required>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="avaliador">Avaliador / Técnico:</label>
+                    <input type="text" id="avaliador" name="avaliador" placeholder="Nome do responsável" required>
+                </div>
+                <div class="form-group">
+                    <label for="data_avaliacao">Data da Avaliação:</label>
+                    <input type="date" id="data_avaliacao" name="data_avaliacao" required>
+                </div>
+                <div class="form-group">
+                    <label for="hora_avaliacao">Hora da Avaliação:</label>
+                    <input type="time" id="hora_avaliacao" name="hora_avaliacao" required>
+                </div>
+            </div>
+
+            <div class="section-title">2. NHO 01 — Avaliação da Exposição Ocupacional ao Ruído</div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="nho01_resultado">Resultado Nível de Ruído (dB):</label>
+                    <input type="text" id="nho01_resultado" name="nho01_resultado" placeholder="Ex: 84.5 dB(A)">
+                </div>
+                <div class="form-group">
+                    <label for="nho01_instrumento">Tipo de Instrumento Utilizado:</label>
+                    <input type="text" id="nho01_instrumento" name="nho01_instrumento" placeholder="Ex: Dosímetro / Sonômetro">
+                </div>
+                <div class="form-group">
+                    <label for="nho01_calibracao">Data e Nº Certificado de Calibração:</label>
+                    <input type="text" id="nho01_calibracao" name="nho01_calibracao" placeholder="Ex: 15/03/2025 - CERT-8892">
+                </div>
+            </div>
+
+            <div class="section-title">3. NHO 06 — Avaliação da Exposição Ocupacional ao Calor</div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="nho06_resultado">Resultado Medição Temperatura (°C):</label>
+                    <input type="text" id="nho06_resultado" name="nho06_resultado" placeholder="Ex: 27.8 °C (IBUTG)">
+                </div>
+                <div class="form-group">
+                    <label for="nho06_tempo">Tempo de Medição:</label>
+                    <input type="text" id="nho06_tempo" name="nho06_tempo" placeholder="Ex: 60 minutos (1 hora)">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label for="nho06_instrumento">Tipo de Instrumento Utilizado:</label>
+                    <input type="text" id="nho06_instrumento" name="nho06_instrumento" placeholder="Ex: Termômetro de Globo Stress Térmico">
+                </div>
+                <div class="form-group">
+                    <label for="nho06_calibracao">Data e Nº Certificado de Calibração:</label>
+                    <input type="text" id="nho06_calibracao" name="nho06_calibracao" placeholder="Ex: 10/01/2025 - CERT-4421">
+                </div>
+            </div>
+
+            <div class="section-title">4. NHO 11 — Avaliação dos Níveis de Iluminamento</div>
+            <div class="grid-3">
+                <div class="form-group">
+                    <label for="nho11_resultado">Resultado Iluminamento (LUX):</label>
+                    <input type="text" id="nho11_resultado" name="nho11_resultado" placeholder="Ex: 520 LUX">
+                </div>
+                <div class="form-group">
+                    <label for="nho11_instrumento">Instrumento Utilizado:</label>
+                    <input type="text" id="nho11_instrumento" name="nho11_instrumento" placeholder="Ex: Luxímetro Digital">
+                </div>
+                <div class="form-group">
+                    <label for="nho11_calibracao">Data e Nº Certificado de Calibração:</label>
+                    <input type="text" id="nho11_calibracao" name="nho11_calibracao" placeholder="Ex: 20/02/2025 - CERT-1103">
+                </div>
+            </div>
+
+            <div class="section-title">5. Orientação Técnica e Recomendações</div>
+            <div class="form-group">
+                <label for="orientacao_tecnica">Orientação Técnica:</label>
+                <textarea id="orientacao_tecnica" name="orientacao_tecnica" placeholder="Insira as orientações técnicas, plano de ação, recomendações de proteção individual/coletiva, reavaliações necessárias, etc..."></textarea>
+            </div>
+
+            <div class="section-title">6. Validação e Assinatura Manual</div>
+            <div class="form-group signature-area">
+                <label>Assinatura Manual do Avaliador (Desenhe com o dedo na tela ou com o mouse):</label>
+                <canvas id="signature-pad"></canvas>
+                <div class="sig-controls hide-on-pdf">
+                    <button type="button" class="btn-clear-sig" onclick="clearSignatureCanvas()">Limpar Assinatura</button>
+                    <span class="status-saved" id="status-indicator">💾 Dados salvos automaticamente</span>
+                </div>
+            </div>
+        </form>
+
+        <div class="footer">
+            Relatório emitido segundo parâmetros e métodos estabelecidos pelas Normas de Higiene Ocupacional (NHO) da FUNDACENTRO.
+        </div>
+    </div>
+
+    <div class="actions hide-on-pdf">
+        <button type="button" class="btn btn-pdf" onclick="generateA4PDF()">
+            📄 Extrair e Salvar em PDF
+        </button>
+        <button type="button" class="btn btn-clear-all" onclick="clearLocalStorageAndForm()">
+            🗑️ Apagar Histórico e Limpar Tudo
+        </button>
+    </div>
+
+    <script>
+        const STORAGE_PREFIX = 'quant_eval_v2_';
+        const formElement = document.getElementById('quantInspectionForm');
+        const canvasElement = document.getElementById('signature-pad');
+        const canvasContext = canvasElement.getContext('2d');
+        let isDrawingState = false;
+
+        function saveToLocalStorage(fieldName, fieldValue) {
+            localStorage.setItem(STORAGE_PREFIX + fieldName, fieldValue);
+            updateStatusIndicator();
+        }
+
+        formElement.addEventListener('input', (event) => {
+            if (event.target.name) {
+                saveToLocalStorage(event.target.name, event.target.value);
+            }
+        });
+
+        formElement.addEventListener('change', (event) => {
+            if (event.target.name) {
+                saveToLocalStorage(event.target.name, event.target.value);
+            }
+        });
+
+        function updateStatusIndicator() {
+            const ind = document.getElementById('status-indicator');
+            if (ind) {
+                ind.textContent = '💾 Alterações salvas!';
+                setTimeout(() => {
+                    ind.textContent = '💾 Dados salvos automaticamente';
+                }, 1500);
+            }
+        }
+
+        window.addEventListener('load', () => {
+            fitCanvasToContainer();
+
+            const dateInput = document.getElementById('data_avaliacao');
+            if (!localStorage.getItem(STORAGE_PREFIX + 'data_avaliacao')) {
+                const today = new Date().toISOString().split('T')[0];
+                dateInput.value = today;
+            }
+
+            const timeInput = document.getElementById('hora_avaliacao');
+            if (!localStorage.getItem(STORAGE_PREFIX + 'hora_avaliacao')) {
+                const now = new Date();
+                const hours = String(now.getHours()).padStart(2, '0');
+                const minutes = String(now.getMinutes()).padStart(2, '0');
+                timeInput.value = `${hours}:${minutes}`;
+            }
+
+            const allInputs = formElement.querySelectorAll('input, textarea');
+            allInputs.forEach(input => {
+                const valueSaved = localStorage.getItem(STORAGE_PREFIX + input.name);
+                if (valueSaved !== null) {
+                    input.value = valueSaved;
+                }
+            });
+
+            const savedSignatureImage = localStorage.getItem(STORAGE_PREFIX + 'signature_image');
+            if (savedSignatureImage) {
+                const img = new Image();
+                img.src = savedSignatureImage;
+                img.onload = () => canvasContext.drawImage(img, 0, 0);
+            }
+        });
+
+        function fitCanvasToContainer() {
+            const boundary = canvasElement.getBoundingClientRect();
+            canvasElement.width = boundary.width;
+            canvasElement.height = 95;
+            canvasContext.lineWidth = 2.5;
+            canvasContext.lineCap = 'round';
+            canvasContext.strokeStyle = '#0f172a';
+        }
+
+        window.addEventListener('resize', () => {
+            const tempUrl = canvasElement.toDataURL();
+            fitCanvasToContainer();
+            const img = new Image();
+            img.src = tempUrl;
+            img.onload = () => canvasContext.drawImage(img, 0, 0);
+        });
+
+        function extractCoordinates(e) {
+            const rect = canvasElement.getBoundingClientRect();
+            const clientX = e.clientX || (e.touches && e.touches[0].clientX);
+            const clientY = e.clientY || (e.touches && e.touches[0].clientY);
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        function startDrawing(e) {
+            isDrawingState = true;
+            const coords = extractCoordinates(e);
+            canvasContext.beginPath();
+            canvasContext.moveTo(coords.x, coords.y);
+            if (e.type === 'touchstart') e.preventDefault();
+        }
+
+        function drawStroke(e) {
+            if (!isDrawingState) return;
+            const coords = extractCoordinates(e);
+            canvasContext.lineTo(coords.x, coords.y);
+            canvasContext.stroke();
+            if (e.type === 'touchmove') e.preventDefault();
+        }
+
+        function stopDrawing() {
+            if (isDrawingState) {
+                isDrawingState = false;
+                localStorage.setItem(STORAGE_PREFIX + 'signature_image', canvasElement.toDataURL());
+                updateStatusIndicator();
+            }
+        }
+
+        canvasElement.addEventListener('mousedown', startDrawing);
+        canvasElement.addEventListener('mousemove', drawStroke);
+        canvasElement.addEventListener('mouseup', stopDrawing);
+        canvasElement.addEventListener('mouseleave', stopDrawing);
+
+        canvasElement.addEventListener('touchstart', startDrawing, { passive: false });
+        canvasElement.addEventListener('touchmove', drawStroke, { passive: false });
+        canvasElement.addEventListener('touchend', stopDrawing);
+
+        function clearSignatureCanvas() {
+            canvasContext.clearRect(0, 0, canvasElement.width, canvasElement.height);
+            localStorage.removeItem(STORAGE_PREFIX + 'signature_image');
+            updateStatusIndicator();
+        }
+
+        function clearLocalStorageAndForm() {
+            if (confirm("Deseja realmente apagar todo o histórico salvo e limpar o formulário?")) {
+                Object.keys(localStorage).forEach(key => {
+                    if (key.startsWith(STORAGE_PREFIX)) {
+                        localStorage.removeItem(key);
+                    }
+                });
+                formElement.reset();
+                clearSignatureCanvas();
+                alert("Histórico apagado e formulário limpo com sucesso!");
+            }
+        }
+
+        function generateA4PDF() {
+            const interactiveElements = document.querySelectorAll('.hide-on-pdf');
+            interactiveElements.forEach(el => el.style.setProperty('display', 'none', 'important'));
+
+            const elementToCapture = document.getElementById('pdf-content');
+            const companyName = document.getElementById('empresa').value || 'Empresa';
+            const dateVal = document.getElementById('data_avaliacao').value || 'Data';
+
+            const configurations = {
+                margin:       [10, 10, 10, 10],
+                filename:     `Avaliacao_Quantitativa_${companyName}_${dateVal}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true, logging: false },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(configurations).from(elementToCapture).save().then(() => {
+                interactiveElements.forEach(el => el.style.display = '');
+            }).catch(err => {
+                console.error("Erro na geração do PDF: ", err);
+                interactiveElements.forEach(el => el.style.display = '');
+            });
+        }
+    </script>
+</body>
+</html>
